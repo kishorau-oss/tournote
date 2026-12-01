@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSO Tour Note</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600;700&family=Source+Serif+4:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical tool for a PSO on the road — sure, calm, one-thumb on a phone
+   IDEA: a khaki duty file — a trip log you start and stop, which fills the month's printed tour note
+   PICTURE: the big Start / End trip panel at the top, then the live tour-note sheet
+   COLOUR and TYPE: khaki cover, navy ink, police red accent; Source Serif titles, Inter + Anek Malayalam UI
+   LAYOUT: one column — trip panel, month's journeys, tour note + PDF, profile last */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f2e7,#14171d);--card:light-dark(#fffdf7,#1d2129);--ink:light-dark(#1b2640,#e8e4d8);
+--mute:light-dark(#5d6475,#a3a8b4);--line:light-dark(#d8cfb6,#343a46);--khaki:light-dark(#c8b27a,#6d5f3a);
+--navy:light-dark(#1b2a4e,#9fb4e6);--red:light-dark(#b3261e,#ff8a80);--green:light-dark(#1f6b3a,#7fd49a);--field:light-dark(#ffffff,#12151b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Anek Malayalam",system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--khaki);color:#1b2640;padding:20px max(5vw,16px) 16px;border-bottom:4px solid var(--red)}
+:root[data-theme=dark] .top{color:#f3ecd8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .top{color:#f3ecd8}}
+.top h1{font:600 clamp(28px,6vw,40px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 6px}
+.top p{margin:0;font-family:"Anek Malayalam",Inter,sans-serif}
+#store{font-size:13.5px;opacity:.85;margin-top:4px}
+main{max-width:980px;margin:0 auto;padding:18px max(4vw,12px) 60px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+.step h2{font:700 19px/1.2 "Anek Malayalam",Inter,sans-serif;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 14px}
+label{display:block;font-size:13.5px;color:var(--mute);font-weight:600}
+input,select{display:block;width:100%;margin-top:4px;font:16px Inter,"Anek Malayalam",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-height:44px}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--navy) 45%,transparent);outline-offset:1px}
+.wide{grid-column:1/-1}
+button{font:600 15px Inter,"Anek Malayalam",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--navy);background:transparent;color:var(--navy);cursor:pointer}
+button.pri{background:var(--navy);color:var(--bg)}
+button.red{border-color:var(--red);color:var(--red)}
+.big{width:100%;min-height:64px;font-size:20px;border-radius:12px;margin-top:14px}
+.big.go{background:var(--green);border-color:var(--green);color:#fff}
+.big.stop{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.hint{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+.live{border:2px solid var(--green);border-radius:10px;padding:12px;margin-bottom:12px;background:color-mix(in srgb,var(--green) 8%,var(--field))}
+.live b{color:var(--green)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.trip{border:1px solid var(--line);border-left:4px solid var(--khaki);border-radius:8px;margin:0 0 10px;background:var(--field)}
+.trip summary{padding:12px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.trip summary span:last-child{color:var(--red);white-space:nowrap}
+.trip .grid{padding:0 12px 12px}
+.trip .row{padding:0 12px 12px;margin:0}
+.sum{display:flex;flex-wrap:wrap;gap:18px;margin:4px 0 12px}
+.sum strong{font:600 22px "Source Serif 4",serif;color:var(--red);margin-right:4px}
+.sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:6px;padding:16px;font:13px/1.4 "Times New Roman",serif}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{border:1px solid #444;padding:4px 5px;vertical-align:top;text-align:left}
+th{font-size:12px;text-align:center}td.n{text-align:right;white-space:nowrap}td.t{white-space:nowrap}
+.sign{display:flex;justify-content:space-between;gap:20px;margin-top:22px;flex-wrap:wrap}
+a{color:var(--navy)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:var(--bg);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;z-index:9}
+.toast.on{opacity:1}
+details.prof>summary{font:700 19px "Anek Malayalam",Inter,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Tour Note — PSO</h1>
+  <p>ദൂരയാത്ര തുടങ്ങുമ്പോൾ Start, എത്തുമ്പോൾ End. മാസാവസാനം ടൂർ നോട്ട് PDF.</p>
+  <div id="store">ലോഡ് ചെയ്യുന്നു…</div>
+</div>
+<main>
+<section class="step" id="tripPanel"></section>
+
+<section class="step">
+  <h2>ഈ മാസത്തെ യാത്രകൾ</h2>
+  <div class="grid"><label>Month<input type="month" id="month"></label></div>
+  <div class="sum" id="sum" style="margin-top:12px"></div>
+  <div id="trips"></div>
+  <div class="row"><button id="addManual">+ വിട്ടുപോയ യാത്ര കൈകൊണ്ട് ചേർക്കുക</button></div>
+</section>
+
+<section class="step">
+  <h2>ടൂർ നോട്ട്</h2>
+  <div class="row" style="margin:0 0 12px">
+    <button class="pri" id="pdf">PDF ഡൗൺലോഡ്</button>
+    <button id="copy">ടെക്സ്റ്റ് കോപ്പി</button>
+  </div>
+  <div class="sheet" id="sheet"></div>
+</section>
+
+<section class="step">
+  <details class="prof" id="profBox"><summary>എന്റെ വിവരങ്ങൾ (എഡിറ്റ്)</summary>
+    <div class="grid" id="prof" style="margin-top:12px"></div>
+    <p class="hint">ഓരോരുത്തരും സ്വന്തം വിവരങ്ങൾ ഇവിടെ ഒരിക്കൽ നൽകിയാൽ മതി.</p>
+  </details>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LKEY='pso-tournote-v2';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dmy=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+const monthName=s=>{if(!s)return '';const[y,m]=s.split('-').map(Number);return new Date(y,m-1,1).toLocaleString('en-GB',{month:'long',year:'numeric'})};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
+const uidGen=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+const PF=[
+ ['name','Name','ഉദാ: Kishor A.U.'],['rank','Gl. No. (Rank & No.)','ഉദാ: SCPO (G) 11810'],['pen','Pen No',''],
+ ['pay','Basic Pay',''],['coy','Coy','ഉദാ: A'],['unit','Unit','DHQ, KOCHI CITY'],
+ ['dpc','Submitted to','the District Police Chief, Kochi City'],
+ ['ps','Countersigning officer','Private Secretary to Hon\'ble Judge'],
+ ['station','Place (ഒപ്പിന്)','ഉദാ: Kochi'],
+ ['dpurpose','Purpose (default)','ഉദാ: Escort duty with Hon\'ble Judge'],['dmode','Vehicle (default)','ഉദാ: Official vehicle KL-07-XX-XXXX']
+];
+const DEF={unit:'DHQ, KOCHI CITY',dpc:'the District Police Chief, Kochi City',ps:'Private Secretary to Hon\'ble Judge'};
+let S={prof:{...DEF},trips:[],active:null};
+const now=new Date();let month=`${now.getFullYear()}-${pad(now.getMonth()+1)}`;
+
+/* ---------- storage: account (db) when possible, phone otherwise ---------- */
+let ref=null,dbOk=false,chain=Promise.resolve(),tmr=null;
+const local=()=>{try{return JSON.parse(localStorage.getItem(LKEY)||'null')}catch(e){return null}};
+const putLocal=()=>{try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}};
+function save(){putLocal();if(!dbOk)return;clearTimeout(tmr);tmr=setTimeout(()=>{
+  const body=JSON.parse(JSON.stringify(S));
+  chain=chain.then(()=>ref.set(body)).catch(e=>{if(e&&e.code==='invalid_argument'){dbOk=false;storeNote()}else toast('സേവ് വൈകുന്നു — നെറ്റ് നോക്കുക')})},600)}
+function storeNote(){$('store').textContent=dbOk?'✓ നിങ്ങളുടെ Claude അക്കൗണ്ടിൽ സേവ് ആകുന്നു':'ഈ ഫോണിൽ മാത്രം സേവ് ആകുന്നു (ബ്രൗസർ ഡാറ്റ കളയരുത്)'}
+function adopt(d){if(!d)return;S.prof={...S.prof,...(d.prof||{})};S.trips=Array.isArray(d.trips)?d.trips.map(t=>({...t})):[];S.active=d.active||null}
+
+/* ---------- trip panel ---------- */
+function panel(){
+  const a=S.active,p=S.prof;
+  if(!a){
+    $('tripPanel').innerHTML=`<h2>പുതിയ യാത്ര</h2><div class="grid">
+      <label class="wide">എവിടെ നിന്ന് (From)<input id="sFrom" value="${esc(lastTo())}" placeholder="ഉദാ: Ernakulam"></label>
+      <label class="wide">Purpose of Journey<input id="sPur" value="${esc(p.dpurpose)}"></label>
+      <label>Vehicle<input id="sMode" value="${esc(p.dmode)}" list="modes"></label>
+      <label>Odometer (തുടക്കം)<input id="sOdo" type="number" inputmode="decimal" value="${esc(lastOdo())}"></label>
+    </div><datalist id="modes"><option value="Official vehicle"><option value="Escort vehicle"><option value="KSRTC Bus"><option value="Train"></datalist>
+    <button class="big go" id="start">▶ Start — യാത്ര തുടങ്ങുക</button>
+    <p class="hint">Start അമർത്തുന്ന സമയവും തീയതിയും തനിയെ രേഖപ്പെടുത്തും.</p>`;
+    $('start').onclick=()=>{const d=new Date();const from=$('sFrom').value.trim();
+      if(!from){toast('From സ്ഥലം നൽകുക');$('sFrom').focus();return}
+      S.active={id:uidGen(),dout:iso(d),tout:hm(d),pfrom:from,purpose:$('sPur').value.trim(),mode:$('sMode').value.trim(),odo1:$('sOdo').value};
+      save();panel();toast('യാത്ര തുടങ്ങി — '+hm(d))};
+  }else{
+    $('tripPanel').innerHTML=`<h2>യാത്രയിലാണ്</h2>
+    <div class="live"><span class="dot"></span><b>${esc(dmy(a.dout))} ${esc(a.tout)}</b> — ${esc(a.pfrom)} നിന്ന്<br>
+      <span style="font-size:14px">${esc(a.purpose)}${a.odo1?' · ODO '+esc(a.odo1):''}</span></div>
+    <div class="grid">
+      <label class="wide">എവിടെ എത്തി (To)<input id="eTo" placeholder="ഉദാ: Thiruvananthapuram"></label>
+      <label>Odometer (അവസാനം)<input id="eOdo" type="number" inputmode="decimal"></label>
+      <label>അല്ലെങ്കിൽ km നേരിട്ട്<input id="eKm" type="number" inputmode="decimal"></label>
+      <label class="wide">Remarks<input id="eRem"></label>
+    </div>
+    <p class="hint" id="kmHint"></p>
+    <button class="big stop" id="end">■ End — യാത്ര അവസാനിപ്പിക്കുക</button>
+    <div class="row"><button id="editStart">തുടക്കം തിരുത്തുക</button><button class="red" id="cancel">ഈ യാത്ര റദ്ദാക്കുക</button></div>`;
+    const upd=()=>{const k=kmOf(a.odo1,$('eOdo').value,$('eKm').value);
+      const to=$('eTo').value.trim();
+      $('kmHint').innerHTML=(k!==''?`ദൂരം: <b>${k} km</b>. `:'')+(to?`<a href="${mapUrl(a.pfrom,to)}" target="_blank" rel="noopener">Google Maps-ൽ ദൂരം ഒത്തുനോക്കുക</a>`:'')};
+    ['eTo','eOdo','eKm'].forEach(i=>$(i).addEventListener('input',upd));
+    $('end').onclick=()=>{const to=$('eTo').value.trim();if(!to){toast('To സ്ഥലം നൽകുക');$('eTo').focus();return}
+      const d=new Date();const km=kmOf(a.odo1,$('eOdo').value,$('eKm').value);
+      const t={...a,din:iso(d),tin:hm(d),pto:to,odo2:$('eOdo').value,km:String(km),remarks:$('eRem').value.trim()};
+      S.trips.push(t);S.active=null;month=t.dout.slice(0,7);$('month').value=month;save();render();
+      toast('യാത്ര ടൂർ നോട്ടിൽ ചേർത്തു'+(km!==''?' — '+km+' km':''))};
+    $('cancel').onclick=()=>{if(Date.now()-(panel.c||0)>4000){panel.c=Date.now();toast('റദ്ദാക്കാൻ വീണ്ടും അമർത്തുക');return}
+      S.active=null;save();panel()};
+    $('editStart').onclick=()=>{S.active=null;const t={...a,din:'',tin:'',pto:'',km:'',remarks:''};
+      S.trips.push(t);save();render();openTrip(t.id);toast('താഴെ തുടക്ക വിവരങ്ങൾ തിരുത്തി To ചേർക്കുക')};
+  }
+}
+const kmOf=(o1,o2,man)=>{if(man!==''&&!isNaN(+man))return +(+man).toFixed(1);if(o1!==''&&o2!==''&&+o2>=+o1)return +(+o2-+o1).toFixed(1);return ''};
+const mapUrl=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(b);
+const sorted=()=>S.trips.slice().sort((x,y)=>(x.dout+x.tout).localeCompare(y.dout+y.tout));
+const lastTo=()=>{const s=sorted();return s.length?s[s.length-1].pto||'':''};
+const lastOdo=()=>{const s=sorted();return s.length?s[s.length-1].odo2||'':''};
+
+/* ---------- month list ---------- */
+const F=[['dout','Date — From','date'],['tout','Time — From','time'],['din','Date — To','date'],['tin','Time — To','time'],
+ ['pfrom','Place — From','text','wide'],['pto','Place — To','text','wide'],['purpose','Purpose of Journey','text','wide'],
+ ['mode','Kinds of Vehicle','text'],['km','Distance (km)','number'],['remarks','Remarks','text','wide']];
+const ofMonth=()=>sorted().filter(t=>(t.dout||'').startsWith(month));
+function render(){
+  panel();
+  const list=ofMonth();
+  $('trips').innerHTML=list.length?list.map((t,i)=>`<details class="trip" data-id="${esc(t.id)}"><summary><span>${i+1}. ${esc(dmy(t.dout))} · ${esc(t.pfrom)} → ${esc(t.pto||'?')}</span><span>${t.km?esc(t.km)+' km':''}</span></summary>
+    <div class="grid">${F.map(([k,l,ty,w])=>`<label class="${w||''}">${l}<input type="${ty}" data-k="${k}" value="${esc(t[k])}"${ty==='number'?' inputmode="decimal" min="0" step="0.1"':''}></label>`).join('')}</div>
+    <div class="row">${t.pfrom&&t.pto?`<a href="${mapUrl(t.pfrom,t.pto)}" target="_blank" rel="noopener">Maps-ൽ ദൂരം</a>`:''}<button data-ret="1">തിരിച്ചുള്ള യാത്ര ചേർക്കുക</button><button class="red" data-del="1">ഡിലീറ്റ്</button></div></details>`).join('')
+    :'<p class="hint">ഈ മാസം യാത്രകൾ ഇല്ല.</p>';
+  sheet();
+}
+const openTrip=id=>{const el=document.querySelector(`.trip[data-id="${CSS.escape(id)}"]`);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'center'})}};
+const tripOf=el=>S.trips.find(t=>t.id===el.closest('.trip').dataset.id);
+$('trips').addEventListener('input',e=>{const el=e.target;if(!el.dataset.k)return;const t=tripOf(el);t[el.dataset.k]=el.value;save();sheet();
+  const s=el.closest('.trip').querySelector('summary');s.firstElementChild.textContent=`${dmy(t.dout)} · ${t.pfrom} → ${t.pto||'?'}`;s.lastElementChild.textContent=t.km?t.km+' km':''});
+$('trips').addEventListener('change',e=>{if(e.target.dataset.k==='dout'){const id=tripOf(e.target).id;render();openTrip(id)}});
+$('trips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=tripOf(b);
+  if(b.dataset.del){if(Date.now()-(render.d||0)>4000||render.di!==t.id){render.d=Date.now();render.di=t.id;toast('ഡിലീറ്റ് ചെയ്യാൻ വീണ്ടും അമർത്തുക');return}
+    S.trips=S.trips.filter(x=>x!==t);save();render();toast('ഡിലീറ്റ് ചെയ്തു')}
+  if(b.dataset.ret){const n={id:uidGen(),dout:t.din||t.dout,tout:'',din:t.din||t.dout,tin:'',pfrom:t.pto,pto:t.pfrom,purpose:t.purpose,mode:t.mode,km:t.km,remarks:''};
+    S.trips.push(n);save();render();openTrip(n.id);toast('തിരിച്ചുള്ള യാത്ര ചേർത്തു — സമയം തിരുത്തുക')}});
+$('addManual').onclick=()=>{const d=new Date();const day=month===iso(d).slice(0,7)?iso(d):month+'-01';
+  const n={id:uidGen(),dout:day,tout:'',din:day,tin:'',pfrom:'',pto:'',purpose:S.prof.dpurpose||'',mode:S.prof.dmode||'',km:'',remarks:''};
+  S.trips.push(n);save();render();openTrip(n.id)};
+$('month').value=month;$('month').addEventListener('input',e=>{if(e.target.value){month=e.target.value;render()}});
+
+/* ---------- tour note (office format) ---------- */
+const totalKm=()=>ofMonth().reduce((a,t)=>a+(parseFloat(t.km)||0),0);
+const coyLine=()=>{const p=S.prof;return `${p.coy?p.coy+' ':''}COY, ${p.unit||''}`.toUpperCase()};
+const CERT='CERTIFIED THAT THE TOUR NOTE IS COMPARED WITH THE ENTRIES IN THE G.D AND FOUND CORRECT.';
+const SUBM=()=>`Submitted to ${S.prof.dpc||''} for the favour of further necessary action.`;
+const rowsOf=()=>ofMonth().map(t=>[`${dmy(t.dout)}\n${t.tout||''}`.trim(),`${dmy(t.din)}\n${t.tin||''}`.trim(),t.pfrom||'',t.pto||'',t.purpose||'',t.mode||'',t.km||'',t.remarks||'']);
+const nameLine=()=>{const p=S.prof;return [p.name,p.rank,p.coy?p.coy+' Coy':''].filter(Boolean).join(', ')};
+function sheet(){
+  const p=S.prof,km=totalKm(),n=ofMonth().length;
+  $('sum').innerHTML=`<span><strong>${n}</strong>യാത്രകൾ</span><span><strong>${km?+km.toFixed(1):0}</strong>km ആകെ</span>`;
+  $('sheet').innerHTML=`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;font-size:14px">
+    <span>Tour Note of <b>${esc(p.name)}</b> ${esc(p.rank)}</span><span>Basic Pay : <b>${esc(p.pay)}</b></span><span>Pen No : <b>${esc(p.pen)}</b></span></div>
+   <p style="text-align:center;margin:4px 0 10px;font-size:14px">${esc(coyLine())} for the month of <b>${esc(monthName(month))}</b></p>
+   <div class="scroll"><table><thead>
+   <tr><th colspan="2">Date &amp; Time</th><th colspan="2">Place</th><th rowspan="2">Purpose of Journey</th><th rowspan="2">Kinds of Vehicle</th><th rowspan="2">Distance In Km</th><th rowspan="2">Remarks</th></tr>
+   <tr><th>From</th><th>To</th><th>From</th><th>To</th></tr></thead><tbody>
+   ${rowsOf().map(r=>`<tr>${r.map((c,j)=>`<td class="${j===6?'n':(j<2?'t':'')}">${esc(c).replace('\n','<br>')}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="8" style="text-align:center">—</td></tr>'}
+   </tbody></table></div>
+   <p style="text-align:center;margin:12px 0 0">${CERT}</p><p style="text-align:center;margin:0">${esc(SUBM())}</p>
+   <div class="sign"><div>Place: ${esc(p.station)}<br>Date:</div><div>Signature:<br>Name, Gl.No &amp; Coy: <b>${esc(nameLine())}</b></div></div>
+   <div class="sign"><div></div><div>Countersigned<br><br>${esc(p.ps)}</div></div>`;
+}
+let dl=null;
+function buildPdf(){
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});const p=S.prof,W=297;
+  doc.setFont('times','normal');doc.setFontSize(12);
+  doc.text('Tour Note of  '+(p.name||'')+(p.rank?'  '+p.rank:''),14,14);
+  doc.text('Basic Pay :  '+(p.pay||''),168,14);doc.text('Pen No :  '+(p.pen||''),232,14);
+  doc.text(coyLine()+'  for the month of  '+monthName(month),W/2,21,{align:'center'});
+  const head=[[{content:'Date & Time',colSpan:2,styles:{halign:'center'}},{content:'Place',colSpan:2,styles:{halign:'center'}},
+    {content:'Purpose of Journey',rowSpan:2},{content:'Kinds of Vehicle',rowSpan:2},{content:'Distance In Km',rowSpan:2},{content:'Remarks',rowSpan:2}],['From','To','From','To']];
+  doc.autoTable({startY:26,head,body:rowsOf(),theme:'grid',rowPageBreak:'avoid',margin:{left:12,right:12},
+    styles:{font:'times',fontSize:9.5,cellPadding:1.8,lineColor:40,lineWidth:.25,textColor:15,valign:'top'},
+    headStyles:{fillColor:[255,255,255],textColor:15,fontStyle:'bold',halign:'center',valign:'middle'},
+    columnStyles:{0:{cellWidth:24},1:{cellWidth:24},2:{cellWidth:38},3:{cellWidth:44},4:{cellWidth:54},5:{cellWidth:28},6:{cellWidth:18,halign:'right'}}});
+  let y=doc.lastAutoTable.finalY+9;if(y>160){doc.addPage();y=20}
+  doc.setFontSize(10.5);doc.text(CERT,W/2,y,{align:'center'});doc.text(SUBM(),W/2,y+5.5,{align:'center'});
+  y+=18;doc.setFontSize(11);
+  doc.text('Place: '+(p.station||''),14,y);doc.text('Date:',14,y+6);
+  doc.text('Signature:',190,y);doc.text('Name, Gl.No & Coy:  '+nameLine(),190,y+6,{maxWidth:95});
+  doc.text('Countersigned',190,y+22);doc.text(p.ps||'',190,y+33,{maxWidth:95});
+  return doc;
+}
+$('pdf').onclick=async()=>{
+  if(!ofMonth().length){toast('ഈ മാസം യാത്രകൾ ഇല്ല');return}
+  if(!window.jspdf){toast('PDF ടൂൾ ലോഡ് ആയില്ല — നെറ്റ് നോക്കുക');return}
+  const fname=`Tour_Note_${month.replace('-','_')}.pdf`;
+  if(!dl){try{buildPdf().save(fname);toast('PDF ഡൗൺലോഡ് ആകുന്നു — Downloads ഫോൾഡർ നോക്കുക')}catch(e){toast('PDF ആയില്ല — ടെക്സ്റ്റ് കോപ്പി ഉപയോഗിക്കുക')}return}
+  try{await dl.save({filename:`Tour_Note_${month.replace('-','_')}.pdf`,data:buildPdf().output('blob')});toast('PDF സേവ് ചെയ്തു')}
+  catch(e){toast('PDF സേവ് ആയില്ല: '+(e&&e.message||'വീണ്ടും ശ്രമിക്കുക'))}};
+$('copy').onclick=async()=>{const p=S.prof;
+  const txt=[`Tour Note of ${p.name||''} ${p.rank||''} | Basic Pay: ${p.pay||''} | Pen No: ${p.pen||''}`,`${coyLine()} for the month of ${monthName(month)}`,'',
+   ...ofMonth().map((t,i)=>`${i+1}. ${dmy(t.dout)} ${t.tout} → ${dmy(t.din)} ${t.tin} | ${t.pfrom} → ${t.pto} | ${t.purpose} | ${t.mode}${t.km?' | '+t.km+' km':''}${t.remarks?' | '+t.remarks:''}`),
+   '',`Total: ${ofMonth().length} journeys, ${+totalKm().toFixed(1)} km`].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('കോപ്പി ചെയ്തു')}catch(e){toast('കോപ്പി ആയില്ല')}};
+
+/* ---------- profile ---------- */
+function profUI(){
+  $('prof').innerHTML=PF.map(([k,l,ph])=>`<label class="${['dpc','ps','dpurpose','dmode'].includes(k)?'wide':''}">${esc(l)}<input data-p="${k}" value="${esc(S.prof[k])}" placeholder="${esc(ph)}"${k==='pay'?' inputmode="numeric"':''}></label>`).join('');
+}
+$('prof').addEventListener('input',e=>{const k=e.target.dataset.p;if(!k)return;S.prof[k]=e.target.value;save();sheet();if(!S.active&&['dpurpose','dmode'].includes(k))return});
+
+/* ---------- boot ---------- */
+adopt(local());profUI();render();storeNote();
+if(!S.prof.name)$('profBox').open=true;
+(async()=>{
+  for(let k=0;k<20&&!(window.claude&&window.claude.use);k++)await new Promise(r=>setTimeout(r,250));
+  if(!(window.claude&&window.claude.use)){storeNote();return}
+  try{dl=await window.claude.use('downloads')}catch(e){dl=null}
+  try{
+    const db=await window.claude.use('db'),user=await window.claude.use('user');
+    const id=user?await user.id():null;
+    if(db&&id){
+      ref=db.doc('data/users/'+id+'/tournote');
+      const snap=await Promise.race([ref.get(),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),10000))]);
+      dbOk=true;
+      if(snap.exists){adopt(snap.data());putLocal()}
+      else{
+        if(!S.prof.name&&user.isOwner&&await user.isOwner()){Object.assign(S.prof,{name:'Kishor A.U.',rank:'SCPO (G) 11810',station:'Kochi',ps:'Private Secretary to Hon\'ble Mr. Justice P.V. Kunhikrishnan'})}
+        save();
+      }
+      profUI();render();$('profBox').open=!S.prof.name;
+    }
+  }catch(e){dbOk=false}
+  storeNote();
+})();
+}
+</script>
+</body>
+</html>
